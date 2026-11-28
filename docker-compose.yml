@@ -17,10 +17,10 @@ services:
       - RUSTFS_ACCESS_KEY=admin  
       - RUSTFS_SECRET_KEY=password
     volumes:
-      - './data:/data'
+      - './media:/data'
     ports:
       - '9000:9000'
-      - '9001:9001'    
+      - '9001:9001'
 
 volumes:
   pgdata:
