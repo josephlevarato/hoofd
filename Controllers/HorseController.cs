@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-
 namespace Hoofd.Controllers;
+
+public record ProfileRequest(
+    IFormFile Picture,
+    string Biography
+);
 
 [ApiController]
 [Route("horses")]
@@ -18,5 +22,12 @@ public class HorseController(UserManager<Horse> userManager) : ControllerBase
         return horse is null
             ? Unauthorized()
             : Ok(new { horse.Id, horse.Email, horse.Birthday });
+    }
+
+    [Authorize]
+    [HttpPost("profile")]
+    public async Task<IActionResult> CreateProfile()
+    {
+        return NoContent();
     }
 }

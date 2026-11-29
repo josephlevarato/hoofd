@@ -1,3 +1,4 @@
+using Amazon.S3;
 using FluentValidation;
 using Hoofd;
 using Hoofd.Models;
@@ -47,6 +48,12 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader()
     .AllowAnyMethod()
 ));
+
+// builder.Services.AddExceptionHandler<AmazonS3ExceptionHandler>();
+builder.Services.AddDefaultAWSOptions(
+    builder.Configuration.GetAWSOptions()
+);
+builder.Services.AddAWSService<IAmazonS3>();
 
 var app = builder.Build();
 
