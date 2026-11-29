@@ -51,7 +51,6 @@ public class AuthController(
                 statusCode: StatusCodes.Status423Locked
             );
 
-        
         return Problem("Invalid credentials", statusCode: StatusCodes.Status401Unauthorized);
     }
 
@@ -89,16 +88,6 @@ public class AuthController(
         }
 
         return StatusCode(StatusCodes.Status201Created);
-    }
-
-    [Authorize]
-    [HttpGet("me")]
-    public async Task<IActionResult> Me()
-    {
-        var horse = await userManager.GetUserAsync(User);
-        return horse is null
-            ? Unauthorized()
-            : Ok(new { horse.Id, horse.Email, horse.Birthday });
     }
 
     [Authorize]

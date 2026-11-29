@@ -113,6 +113,63 @@ namespace Hoofd.Data.Migrations
                     b.ToTable("horses", (string)null);
                 });
 
+            modelBuilder.Entity("Hoofd.Models.Profile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Biography")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("biography");
+
+                    b.Property<int>("BodyHeight")
+                        .HasColumnType("integer")
+                        .HasColumnName("body_height");
+
+                    b.Property<int>("BodyWidth")
+                        .HasColumnType("integer")
+                        .HasColumnName("body_width");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("city");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("country");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("gender");
+
+                    b.Property<string>("HorseId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("horse_id");
+
+                    b.Property<string>("Picture")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("picture");
+
+                    b.HasKey("Id")
+                        .HasName("pk_profiles");
+
+                    b.HasIndex("HorseId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_profiles_horse_id");
+
+                    b.ToTable("profiles", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -277,6 +334,18 @@ namespace Hoofd.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Hoofd.Models.Profile", b =>
+                {
+                    b.HasOne("Hoofd.Models.Horse", "Horse")
+                        .WithOne("Profile")
+                        .HasForeignKey("Hoofd.Models.Profile", "HorseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_profiles_users_horse_id");
+
+                    b.Navigation("Horse");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -332,6 +401,11 @@ namespace Hoofd.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("Hoofd.Models.Horse", b =>
+                {
+                    b.Navigation("Profile");
                 });
 #pragma warning restore 612, 618
         }

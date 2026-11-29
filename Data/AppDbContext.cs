@@ -4,11 +4,19 @@ using Hoofd.Models;
 
 public class AppDbContext : IdentityDbContext<Horse>
 {
+    public DbSet<Profile> Profiles => Set<Profile>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b); // must be called first
 
         b.Entity<Horse>().ToTable("horses");
+
+        b.Entity<Horse>()
+            .HasOne(h => h.Profile)
+            .WithOne(p => p.Horse)
+            .HasForeignKey<Profile>(p => p.HorseId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     public AppDbContext(DbContextOptions<AppDbContext> options) :
