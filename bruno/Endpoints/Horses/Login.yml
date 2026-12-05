@@ -11,16 +11,6 @@ http:
     data: '{"email": "jhorse@gmail.com","password":"SomeHugeP4ssword!"}'
   auth: inherit
 
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const cookies = res.getHeader('set-cookie')
-        const rawToken = cookies.toString().split('; ')[0]
-        const tokenValue = rawToken.split('=')[1]
-
-        bru.setEnvVar('bearer', tokenValue)
-
 settings:
   encodeUrl: true
   timeout: 0
