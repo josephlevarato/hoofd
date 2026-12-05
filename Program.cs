@@ -1,8 +1,11 @@
+using Amazon.Runtime;
 using Amazon.S3;
+using AwsS3.Api.Endpoints;
 using FluentValidation;
 using Hoofd;
 using Hoofd.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,11 +52,37 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyMethod()
 ));
 
-// builder.Services.AddExceptionHandler<AmazonS3ExceptionHandler>();
-builder.Services.AddDefaultAWSOptions(
-    builder.Configuration.GetAWSOptions()
+builder.Services.Configure<S3StorageOptions>(
+    builder.Configuration.GetSection("S3")
 );
-builder.Services.AddAWSService<IAmazonS3>();
+
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var options = sp.GetRequiredService<IOptions<S3StorageOptions>>().Value;
+
+    if (string.IsNullOrWhiteSpace(options.AccessKey) ||
+        string.IsNullOrWhiteSpace(options.SecretKey))
+    {
+        throw new InvalidOperationException(
+            "S3 credentials are missing. Configure S3:AccessKey and S3:SecretKey " +
+            "(user secrets or environment variables)."
+        );
+    }
+
+    var config = new AmazonS3Config
+    {
+        ServiceURL = options.Endpoint?.AbsoluteUri.TrimEnd('/') ?? "http://localhost:9000",
+        ForcePathStyle = true, // required by RustFS/MinIO-style endpoints
+        AuthenticationRegion = options.Region
+    };
+
+    return new AmazonS3Client(
+        new BasicAWSCredentials(options.AccessKey, options.SecretKey),
+        config
+    );
+});
+
+builder.Services.AddScoped<S3Service>();
 
 var app = builder.Build();
 
