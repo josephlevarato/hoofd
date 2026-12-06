@@ -6,9 +6,6 @@ info:
 http:
   method: GET
   url: "{{endpoint}}/horses/me"
-  auth:
-    type: bearer
-    token: "{{bearer}}"
 
 settings:
   encodeUrl: true
