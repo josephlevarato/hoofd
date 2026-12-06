@@ -16,7 +16,7 @@ const config = defineConfig({
   ],
   server: {
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': 'http://localhost:5290',
     }
   }
 })

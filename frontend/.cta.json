@@ -1,6 +1,6 @@
 {
   "bundler": "vite",
-  "projectName": "tanstart",
+  "projectName": "frontend",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "npm",
@@ -18,7 +18,7 @@
     "biome",
     "form",
     "shadcn",
-    "store",
+    "table",
     "tanstack-query"
   ]
 }
