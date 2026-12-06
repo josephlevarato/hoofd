@@ -1,0 +1,45 @@
+info:
+  name: Create Profile
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{endpoint}}/horses/profile"
+  body:
+    type: multipart-form
+    data:
+      - name: picture
+        type: file
+        value:
+          - /Users/joseph/Downloads/Capture d’écran 2026-11-20 à 16.23.12.png
+        contentType: image/png
+      - name: username
+        type: text
+        value: John Stallion
+      - name: biography
+        type: text
+        value: Ennui shaman hoodie koji. Mixtape readymade algospeak semiotics. Tinyletter man bun bode gibraltar, DIY the stew dog dad farm-to-table grailed. Ottessa moshfegh seitan humblebrag butcher. Jawn taiyaki bluesky, harissa stumptown decolonize viral poutine mercury retrograde neutral milk hotel pok pok. Trust fund banh mi gluten-free roof party, selvage butter board bone broth solarpunk. Truffaut vegan yuzu, organic burrata live-edge hexagon monstera conservas same craft beer pop-up irony.
+      - name: bodyHeight
+        type: text
+        value: "15"
+      - name: bodyWidth
+        type: text
+        value: "15"
+      - name: gender
+        type: text
+        value: male
+      - name: city
+        type: text
+        value: Lyon
+      - name: country
+        type: text
+        value: France
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
