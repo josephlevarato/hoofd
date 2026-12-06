@@ -4,6 +4,7 @@ using AwsS3.Api.Endpoints;
 using FluentValidation;
 using Hoofd;
 using Hoofd.Models;
+using Hoofd.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -83,6 +84,7 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
 });
 
 builder.Services.AddScoped<S3Service>();
+builder.Services.AddScoped<ProfileService>();
 
 var app = builder.Build();
 

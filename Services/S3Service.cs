@@ -42,11 +42,7 @@ public partial class S3Service
         _bucketReady = true;
     }
 
-    public async Task<UploadResult> UploadFile(
-        string key,
-        Stream fileStream,
-        string contentType
-    )
+    public async Task<UploadResult> UploadFile(string key, Stream fileStream, string contentType)
     {
         await EnsureBucketExistsAsync();
 
@@ -59,7 +55,7 @@ public partial class S3Service
         };
 
         await _s3Client.PutObjectAsync(request);
-        
+
         var url = $"{_serviceUrl}/{_bucketName}/{key}";
         return new UploadResult(true, url);
     }

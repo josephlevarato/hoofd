@@ -31,7 +31,6 @@ public class AuthController(
         if (!validation.IsValid)
             return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
-
         // Cookie.
         signInManager.AuthenticationScheme = IdentityConstants.ApplicationScheme;
 
