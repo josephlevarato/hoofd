@@ -7,10 +7,21 @@ import {
     CardHeader,
     CardDescription,
 } from '#/components/ui/card'
+import z from 'zod'
 
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
 })
+
+const ZodSchema = z.object({
+    email: z.email().nonempty(),
+    password: z.string().min(6).nonempty(),
+    confirm: z.string()
+})
+    .refine((data) => data.confirm === data.password, {
+        message: "Passwords are not matching",
+        path: ['confirm'],
+    })
 
 function RouteComponent() {
     return (
