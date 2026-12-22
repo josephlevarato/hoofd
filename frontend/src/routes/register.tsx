@@ -24,7 +24,8 @@ export const Route = createFileRoute('/register')({
   component: RouteComponent,
 })
 
-function isLegal(date: Date) {
+function isLegal(date: Date | undefined) {
+    if (!date) return false
     const minimum = sub(new Date(), { years: 18 })
 
     return isBefore(date, minimum)
@@ -34,13 +35,20 @@ const ZodSchema = z.object({
     email: z.email().nonempty(),
     password: z.string().min(6).nonempty(),
     confirm: z.string(),
-    birthday: z.date(),
+    birthday: z.union([z.date(), z.undefined()]),
 })
     .refine((data) => data.confirm === data.password, {
         message: "Passwords are not matching",
         path: ['confirm'],
     })
-    .refine((data) => isLegal(data.birthday))
+    .refine((data) => data.birthday !== undefined, {
+        message: "Birthday is required",
+        path: ['birthday'],
+    })
+    .refine((data) => isLegal(data.birthday), {
+        message: 'You need to be at least 18 years old',
+        path: ['birthday'],
+    })
 
 function RouteComponent() {
 
@@ -52,7 +60,7 @@ function RouteComponent() {
             body: JSON.stringify({
                 email: payload.email,
                 password: payload.password,
-                birthday: format(payload.birthday, 'yyyy-MM-dd')
+                birthday: format(payload.birthday!, 'yyyy-MM-dd')
             })
         })
 
@@ -66,7 +74,7 @@ function RouteComponent() {
             email: '',
             password: '',
             confirm: '',
-            birthday: new Date(),
+            birthday: undefined as Date | undefined,
         },
         validators: {
             onChange: ZodSchema,
