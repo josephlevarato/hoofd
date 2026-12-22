@@ -158,7 +158,7 @@ function RouteComponent() {
                                 )}
                             />
                             <FieldDescription className="text-center">
-                                Don&apos;t have an account? <Link to="/register">Sign up</Link>
+                                Don't have an account? <Link to="/register">Sign up</Link>
                             </FieldDescription>
                         </FieldGroup>
                     </form>

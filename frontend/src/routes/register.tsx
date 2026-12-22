@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
+import { toast } from '@yusufceng1z/ding-react'
+import { format, sub, isBefore } from 'date-fns'
 
 import {
     Card,
@@ -8,22 +10,81 @@ import {
     CardDescription,
 } from '#/components/ui/card'
 import z from 'zod'
+import { Button } from '#/components/ui/button'
+import { DatePicker } from '#/components/ui/date-picker'
+import { Input } from '#/components/ui/input'
+
+import {
+    Field,
+    FieldGroup,
+    FieldLabel,
+} from '#/components/ui/field'
 
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
 })
 
+function isLegal(date: Date) {
+    const minimum = sub(new Date(), { years: 18 })
+
+    return isBefore(date, minimum)
+}
+
 const ZodSchema = z.object({
     email: z.email().nonempty(),
     password: z.string().min(6).nonempty(),
-    confirm: z.string()
+    confirm: z.string(),
+    birthday: z.date(),
 })
     .refine((data) => data.confirm === data.password, {
         message: "Passwords are not matching",
         path: ['confirm'],
     })
+    .refine((data) => isLegal(data.birthday))
 
 function RouteComponent() {
+
+    const createAccount = async(payload: z.infer<typeof ZodSchema>) => {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: payload.email,
+                password: payload.password,
+                birthday: format(payload.birthday, 'yyyy-MM-dd')
+            })
+        })
+
+        if (!res.ok) {
+            throw new Error(`Register failed (${res.status})`)
+        }
+    }
+
+    const form = useForm({
+        defaultValues: {
+            email: '',
+            password: '',
+            confirm: '',
+            birthday: new Date(),
+        },
+        validators: {
+            onChange: ZodSchema,
+        },
+        onSubmit: async ({ value }) => {
+            try {
+                await toast.promise(createAccount(value), {
+                    loading: 'Creating account...',
+                    success: 'Welcome!',
+                    error: 'Something did not work out'
+                })
+            } catch {
+                // noop
+            }
+        }
+
+    })
+
     return (
         <div className="flex flex-col gap-6">
             <h1 className="text-3xl text-center font-bold">
@@ -36,7 +97,127 @@ function RouteComponent() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            form.handleSubmit()
+                        }}
+                    >
+                        <FieldGroup>
+                            <form.Field
+                                name="email"
+                                children={(field) => {
+                                    return (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>
+                                                Email
+                                            </FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
+                                                type="email"
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                            />
+                                        </Field>
+                                    )
+                                }}
+                            />
 
+                            <form.Field
+                                name="password"
+                                validators={{
+                                onChange: ({ value }) =>
+                                    !value
+                                    ? 'Field is required'
+                                    :  undefined,
+                                }}
+                                children={(field) => {
+                                    return (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>
+                                                Password
+                                            </FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
+                                                type="password"
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                            />
+                                        </Field>
+                                    )
+                                }}
+                            />
+
+                            <form.Field
+                                name="confirm"
+                                validators={{
+                                onChange: ({ value }) =>
+                                    !value
+                                    ? 'Field is required'
+                                    :  undefined,
+                                }}
+                                children={(field) => {
+                                    return (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>
+                                                Repeat password
+                                            </FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
+                                                type="password"
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                            />
+                                        </Field>
+                                    )
+                                }}
+                            />
+
+                            <form.Field
+                                name="birthday"
+                                children={(field) => {
+                                    return (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>
+                                                Birthday
+                                            </FieldLabel>
+                                            <DatePicker
+                                                id={field.name}
+                                                name={field.name}
+                                                value={field.state.value}
+                                                onChange={(date) => {
+                                                    if (date) {
+                                                        field.handleChange(date)
+                                                    }
+                                                }}
+                                                onBlur={field.handleBlur}
+                                                aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
+                                            />
+                                        </Field>
+                                    )
+                                }}
+                            />
+
+                            <form.Subscribe
+                                selector={(state) => [state.canSubmit, state.isSubmitting]}
+                                children={([canSubmit, isSubmitting]) => (
+                                    <Button type="submit" disabled={!canSubmit || isSubmitting}>
+                                        Register
+                                    </Button>
+                                )}
+                            />
+                        </FieldGroup>
+                    </form>
                 </CardContent>
             </Card>
         </div>
