@@ -39,6 +39,8 @@ const ZodSchema = z.object({
     password: z.string(),
 })
 
+const LOGIN_TOAST_ID = 'login'
+
 function RouteComponent() {
     const { updateCurrentHorse, updateAuthenticatedStatus } = useHorseStore()
     const navigate = useNavigate({ from: '/login' })
@@ -61,15 +63,6 @@ function RouteComponent() {
         }
     }
 
-    async function retrieveHorse(): Promise<Horse> {
-        return await fetch('/api/horses/me', {
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-        })
-            .then((r) => r.json())
-
-    }
-
     const form = useForm({
         defaultValues: {
             email: '',
@@ -79,18 +72,21 @@ function RouteComponent() {
             onChange: ZodSchema,
         },
         onSubmit: async ({ value }) => {
+            toast.loading('Authenticating...', { id: LOGIN_TOAST_ID })
+            
             try {
+                await tryLogin(value.email, value.password)
+                toast.success
                 await toast.promise(tryLogin(value.email, value.password), {
                     loading: 'Authenticating...',
                     success: 'Welcome back!',
                     error: 'Wrong credentials',
                 })
-
-                const horse: Horse = await retrieveHorse()
-                console.log(horse)
-
             } catch {
-                // noop
+                toast.error('Wrong credentials', {
+                    id: LOGIN_TOAST_ID,
+                    duration: 5_000,
+                })
             }
         }
     })

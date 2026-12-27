@@ -21,6 +21,15 @@ import {
     FieldLabel,
 } from '#/components/ui/field'
 
+function isLegal(date: Date | undefined) {
+    if (!date) return false
+    const minimum = sub(new Date(), { years: 18 })
+
+    return isBefore(date, minimum)
+}
+
+const REGISTER_TOAST_ID = 'register'
+
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
   beforeLoad: () => {
@@ -32,13 +41,6 @@ export const Route = createFileRoute('/register')({
         }
     }
 })
-
-function isLegal(date: Date | undefined) {
-    if (!date) return false
-    const minimum = sub(new Date(), { years: 18 })
-
-    return isBefore(date, minimum)
-}
 
 const ZodSchema = z.object({
     email: z.email().nonempty(),
@@ -89,17 +91,20 @@ function RouteComponent() {
             onChange: ZodSchema,
         },
         onSubmit: async ({ value }) => {
+            toast.loading('Creating account...', { id: REGISTER_TOAST_ID })
             try {
-                await toast.promise(createAccount(value), {
-                    loading: 'Creating account...',
-                    success: 'Welcome!',
-                    error: 'Something did not work out'
+                await createAccount(value)
+                toast.success('Welcome!', { id: REGISTER_TOAST_ID })
+                
+            } catch (e) {
+                toast.error('Something did not work out', {
+                    id: REGISTER_TOAST_ID,
+                    duration: 5_000,
                 })
-            } catch {
-                // noop
+
+                console.error(e)
             }
         }
-
     })
 
     return (
