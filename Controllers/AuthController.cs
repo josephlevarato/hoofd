@@ -3,6 +3,7 @@ using Hoofd.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Hoofd.Controllers;
 
@@ -42,7 +43,32 @@ public class AuthController(
         );
 
         if (result.Succeeded)
-            return NoContent();
+        {
+            var normalizedEmail = userManager.NormalizeEmail(request.Email);
+            var horse = await userManager.Users
+                .AsNoTracking()
+                .Where(u => u.NormalizedEmail == normalizedEmail)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Email,
+                    u.Birthday,
+                    Profile = u.Profile == null ? null : new
+                    {
+                        u.Profile.Id,
+                        u.Profile.Picture,
+                        u.Profile.Biography,
+                        u.Profile.BodyHeight,
+                        u.Profile.BodyWidth,
+                        u.Profile.Gender,
+                        u.Profile.City,
+                        u.Profile.Country
+                    }
+                })
+                .FirstOrDefaultAsync();
+
+            return Ok(horse);
+        }
 
         if (result.IsLockedOut)
             return Problem(
