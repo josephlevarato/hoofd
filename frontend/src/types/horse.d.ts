@@ -5,8 +5,17 @@ export enum Gender {
 }
 
 export interface Horse {
-    id:         number
-    firstName:  string
+    id: string
+    email: string
+    birthday: string
+    profile: HorseProfile | null
+}
+
+export interface HorseProfile {
+    picture: string
+}
+
+/*     firstName:  string
     lastName:   string
     email:      string
     picture:    string
@@ -15,5 +24,4 @@ export interface Horse {
     bodyHeight: number
     bodyLength: number
     city:       string
-    country:    string
-}
+    country:    string */

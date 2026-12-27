@@ -2,7 +2,7 @@ import type { Horse } from '#/types/horse'
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
 import { z } from 'zod'
 
@@ -24,6 +24,15 @@ import {
 
 export const Route = createFileRoute('/login')({
     component: RouteComponent,
+    beforeLoad: () => {
+        const { authenticated, horse } = useHorseStore.getState()
+        console.log('Authenticated:', authenticated)
+        if (authenticated && !!horse) {
+            throw Route.redirect({
+                to: horse.profile ? '/' : '/profile',
+            })
+        }
+    }
 })
 
 const ZodSchema = z.object({
@@ -32,6 +41,8 @@ const ZodSchema = z.object({
 })
 
 function RouteComponent() {
+    const { updateCurrentHorse, updateAuthenticatedStatus } = useHorseStore()
+    const navigate = useNavigate({ from: '/login' })
 
     async function tryLogin(email: string, password: string) {
         const res = await fetch('/api/auth/login', {
@@ -40,7 +51,13 @@ function RouteComponent() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),
         })
-        if (!res.ok) {
+        if (res.ok) {
+            const horse: Horse = await res.json()
+            updateCurrentHorse(horse)
+            updateAuthenticatedStatus(true)
+            
+            await navigate({ to: horse.profile ? '/' : '/profile' })
+        } else {
             throw new Error(`Login failed (${res.status})`)
         }
     }
