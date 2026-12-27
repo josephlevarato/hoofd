@@ -26,7 +26,6 @@ export const Route = createFileRoute('/login')({
     component: RouteComponent,
     beforeLoad: () => {
         const { authenticated, horse } = useHorseStore.getState()
-        console.log('Authenticated:', authenticated)
         if (authenticated && !!horse) {
             throw Route.redirect({
                 to: horse.profile ? '/' : '/profile',

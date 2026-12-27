@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
+import useHorseStore from '#/stores/auth'
 import { format, sub, isBefore } from 'date-fns'
 
 import {
@@ -22,6 +23,14 @@ import {
 
 export const Route = createFileRoute('/register')({
   component: RouteComponent,
+  beforeLoad: () => {
+        const { authenticated, horse } = useHorseStore.getState()
+        if (authenticated && !!horse) {
+            throw Route.redirect({
+                to: horse.profile ? '/' : '/profile',
+            })
+        }
+    }
 })
 
 function isLegal(date: Date | undefined) {
