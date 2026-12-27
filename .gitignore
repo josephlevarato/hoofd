@@ -8,6 +8,8 @@
 
 media/
 
+frontend/.yarn
+
 # User-specific files
 *.rsuser
 *.suo
