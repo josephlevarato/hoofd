@@ -33,8 +33,9 @@ public class HorseController : ControllerBase
 
     [Authorize]
     [HttpPost("profile")]
-    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateProfile(
         [FromForm] ProfileRequest request,
         IValidator<ProfileRequest> validator
@@ -49,11 +50,11 @@ public class HorseController : ControllerBase
         if (!validation.IsValid)
             return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
-        var result = await _profileService.CreateProfile(request, horse.Id);
+        var (status, profile) = await _profileService.CreateProfile(request, horse.Id);
 
-        return result switch
+        return status switch
         {
-            CreateProfileResult.Created => StatusCode(StatusCodes.Status201Created),
+            CreateProfileResult.Created => StatusCode(StatusCodes.Status201Created, profile),
             CreateProfileResult.AlreadyExists =>
                 Problem(
                     "Your profile already exists",

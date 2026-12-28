@@ -16,12 +16,15 @@ public class ProfileService
 		_s3Service = service;
 	}
 
-	public async Task<CreateProfileResult> CreateProfile(ProfileRequest request, string horseId)
+	public async Task<(CreateProfileResult Status, ProfileResponse? Profile)> CreateProfile(
+		ProfileRequest request,
+		string horseId
+	)
 	{
 
 		// Check if profile already exists
 		if (await _context.Profiles.AnyAsync(p => p.HorseId == horseId))
-			return CreateProfileResult.AlreadyExists;
+			return (CreateProfileResult.AlreadyExists, null);
 
 		await using var stream = request.Picture.OpenReadStream();
 
@@ -36,7 +39,7 @@ public class ProfileService
 		if (!uploadResult.Success)
 			throw new Exception(uploadResult.ErrorMessage);
 
-		_context.Profiles.Add(new Profile
+		var profile = new Profile
 		{
 			HorseId = horseId,
 			Username = request.Username,
@@ -47,19 +50,22 @@ public class ProfileService
 			Gender = request.Gender,
 			City = request.City,
 			Country = request.Country
-		});
+		};
+
+		_context.Profiles.Add(profile);
 
 		try
 		{
-			_context.SaveChanges();
+			await _context.SaveChangesAsync();
 		}
 		catch (DbUpdateException ex)
 			when (ex.InnerException is PostgresException
 				{ SqlState: PostgresErrorCodes.UniqueViolation })
-    {
-        // Lost the race between AnyAsync and SaveChanges.
-        return CreateProfileResult.AlreadyExists;
-    }
-		return CreateProfileResult.Created;
+		{
+			// Lost the race between AnyAsync and SaveChanges.
+			return (CreateProfileResult.AlreadyExists, null);
+		}
+
+		return (CreateProfileResult.Created, ProfileResponse.FromEntity(profile));
 	}
 }
