@@ -4,10 +4,17 @@ import useHorseStore from '#/stores/auth'
 export const Route = createFileRoute('/')({
   component: Home,
   beforeLoad: () => {
-    const authenticated = useHorseStore.getState().authenticated
+    const { authenticated } = useHorseStore.getState()
     if (!authenticated) {
       throw Route.redirect({
         to: '/login',
+      })
+    }
+    
+    const { horse } = useHorseStore.getState()
+    if (!horse?.profile) {
+      throw Route.redirect({
+        to: '/profile',
       })
     }
   }

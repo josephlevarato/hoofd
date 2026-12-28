@@ -59,5 +59,6 @@
       "esbuild",
       "lightningcss"
     ]
-  }
+  },
+  "packageManager": "yarn@4.19.0"
 }
