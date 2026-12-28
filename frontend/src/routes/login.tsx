@@ -1,8 +1,7 @@
 import type { Horse } from '#/types/horse'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
-import { Link, useNavigate } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
 import { z } from 'zod'
 
@@ -56,7 +55,7 @@ function RouteComponent() {
             const horse: Horse = await res.json()
             updateCurrentHorse(horse)
             updateAuthenticatedStatus(true)
-            
+
             await navigate({ to: horse.profile ? '/' : '/profile' })
         } else {
             throw new Error(`Login failed (${res.status})`)
@@ -73,15 +72,10 @@ function RouteComponent() {
         },
         onSubmit: async ({ value }) => {
             toast.loading('Authenticating...', { id: LOGIN_TOAST_ID })
-            
+
             try {
                 await tryLogin(value.email, value.password)
-                toast.success
-                await toast.promise(tryLogin(value.email, value.password), {
-                    loading: 'Authenticating...',
-                    success: 'Welcome back!',
-                    error: 'Wrong credentials',
-                })
+                toast.success('Welcome back!', { id: LOGIN_TOAST_ID })
             } catch {
                 toast.error('Wrong credentials', {
                     id: LOGIN_TOAST_ID,

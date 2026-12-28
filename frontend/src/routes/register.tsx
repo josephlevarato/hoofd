@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
 import useHorseStore from '#/stores/auth'
@@ -19,6 +19,7 @@ import {
     Field,
     FieldGroup,
     FieldLabel,
+    FieldDescription,
 } from '#/components/ui/field'
 
 function isLegal(date: Date | undefined) {
@@ -62,7 +63,7 @@ const ZodSchema = z.object({
     })
 
 function RouteComponent() {
-
+    const navigate = useNavigate({ from: '/register' })
     const createAccount = async(payload: z.infer<typeof ZodSchema>) => {
         const res = await fetch('/api/auth/register', {
             method: 'POST',
@@ -95,7 +96,7 @@ function RouteComponent() {
             try {
                 await createAccount(value)
                 toast.success('Welcome!', { id: REGISTER_TOAST_ID })
-                
+                navigate({ to: '/profile' })
             } catch (e) {
                 toast.error('Something did not work out', {
                     id: REGISTER_TOAST_ID,
@@ -238,6 +239,9 @@ function RouteComponent() {
                                     </Button>
                                 )}
                             />
+                            <FieldDescription className="text-center">
+                                Already have an account? <Link to="/login">Log in</Link>
+                            </FieldDescription>
                         </FieldGroup>
                     </form>
                 </CardContent>
