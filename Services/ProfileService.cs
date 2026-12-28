@@ -39,6 +39,7 @@ public class ProfileService
 		_context.Profiles.Add(new Profile
 		{
 			HorseId = horseId,
+			Username = request.Username,
 			Picture = uploadResult.Url!,
 			Biography = request.Biography,
 			BodyHeight = request.BodyHeight,
