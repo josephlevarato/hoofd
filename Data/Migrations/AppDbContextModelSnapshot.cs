@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228162628_AddProfile";
+    public override string LastMigrationId => "20261229154826_AddInterest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -118,6 +118,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("horses");
             });
 
+        modelBuilder.Entity("Hoofd.Models.Interest", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("name");
+
+                b.HasKey("Id")
+                    .HasName("pk_interests");
+
+                b.ToTable("interests");
+            });
+
         modelBuilder.Entity("Hoofd.Models.Profile", b =>
             {
                 var id = b.Property<int>("Id")
@@ -178,6 +198,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_profiles_horse_id");
 
                 b.ToTable("profiles");
+            });
+
+        modelBuilder.Entity("HorseInterest", b =>
+            {
+                b.Property<string>("HorsesId")
+                    .HasColumnType("text")
+                    .HasColumnName("horses_id");
+
+                b.Property<int>("InterestsId")
+                    .HasColumnType("integer")
+                    .HasColumnName("interests_id");
+
+                b.HasKey("HorsesId", "InterestsId")
+                    .HasName("pk_horse_interest");
+
+                b.HasIndex("InterestsId")
+                    .HasDatabaseName("ix_horse_interest_interests_id");
+
+                b.ToTable("horse_interest");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -354,6 +393,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_profiles_users_horse_id");
 
                 b.Navigation("Horse");
+            });
+
+        modelBuilder.Entity("HorseInterest", b =>
+            {
+                b.HasOne("Hoofd.Models.Horse", null)
+                    .WithMany()
+                    .HasForeignKey("HorsesId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_horse_interest_users_horses_id");
+
+                b.HasOne("Hoofd.Models.Interest", null)
+                    .WithMany()
+                    .HasForeignKey("InterestsId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_horse_interest_interests_interests_id");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

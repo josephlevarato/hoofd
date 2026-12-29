@@ -8,4 +8,5 @@ public class Horse : IdentityUser
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     public Profile? Profile { get; set; }
+    public List<Interest> Interests { get; set; } = [];
 }

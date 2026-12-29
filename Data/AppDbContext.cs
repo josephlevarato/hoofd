@@ -5,6 +5,7 @@ using Hoofd.Models;
 public class AppDbContext : IdentityDbContext<Horse>
 {
     public DbSet<Profile> Profiles => Set<Profile>();
+    public DbSet<Interest> Interests => Set<Interest>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -17,6 +18,10 @@ public class AppDbContext : IdentityDbContext<Horse>
             .WithOne(p => p.Horse)
             .HasForeignKey<Profile>(p => p.HorseId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        b.Entity<Horse>()
+            .HasMany(h => h.Interests)
+            .WithMany(i => i.Horses);
     }
 
     public AppDbContext(DbContextOptions<AppDbContext> options) :
