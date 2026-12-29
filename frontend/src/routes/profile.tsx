@@ -1,3 +1,4 @@
+import type { HorseProfile } from '#/types/horse'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
 import { toast } from '@yusufceng1z/ding-react'
@@ -66,6 +67,7 @@ const choices = [
 const PROFILE_TOAST_ID = 'profile'
 
 function RouteComponent() {
+    const { updateProfile } = useHorseStore()
     const navigate = useNavigate({ from: '/profile' })
 
     const form = useForm({
@@ -101,8 +103,12 @@ function RouteComponent() {
                     credentials: 'include',
                     body: formData
                 })
+                
                 if (res.ok) {
                     toast.success('Profile created!', { id: PROFILE_TOAST_ID })
+
+                    const profile: HorseProfile = await res.json()
+                    updateProfile(profile)
                     navigate({ to: '/' })
                 } else {
                     throw new Error(`Profile creation failed (${res.status})`)

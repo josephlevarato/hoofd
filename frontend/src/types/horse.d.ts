@@ -1,7 +1,7 @@
 export enum Gender {
-    MALE = "MALE",
-    FEMALE = "FEMALE",
-    OTHER = "OTHER"
+    MALE = "male",
+    FEMALE = "female",
+    OTHER = "other",
 }
 
 export interface Horse {
@@ -12,16 +12,13 @@ export interface Horse {
 }
 
 export interface HorseProfile {
+    id: number
     picture: string
-}
-
-/*     firstName:  string
-    lastName:   string
-    email:      string
-    picture:    string
-    gender:     Gender
-    birthday:   Date
+    username: string
+    gender: Gender
+    birthday: string
     bodyHeight: number
     bodyLength: number
-    city:       string
-    country:    string */
+    city: string
+    country: string
+}
