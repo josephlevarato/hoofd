@@ -5,6 +5,8 @@ using Npgsql;
 
 namespace Hoofd.Services;
 
+public record InterestResponse(int Id, string Name);
+
 public class ProfileService
 {
 	private readonly AppDbContext _context;
@@ -67,5 +69,37 @@ public class ProfileService
 		}
 
 		return (CreateProfileResult.Created, ProfileResponse.FromEntity(profile));
+	}
+
+	public async Task<List<InterestResponse>> GetInterests(string horseId) =>
+		await _context.Interests
+			.AsNoTracking()
+			.Where(i => i.Horses.Any(h => h.Id == horseId))
+			.Select(i => new InterestResponse(i.Id, i.Name))
+			.ToListAsync();
+
+
+	public async Task HandleInterest(string InterestName, string horseId)
+	{
+		var interest = await _context.Interests.FirstOrDefaultAsync(i => i.Name == InterestName);
+
+		if (interest is null)
+		{
+			interest = new Interest { Name = InterestName };
+			_context.Interests.Add(interest);
+			await _context.SaveChangesAsync();
+		}
+
+        var horse = await _context.Users
+            .Include(h => h.Interests)
+            .FirstOrDefaultAsync(h => h.Id == horseId) ?? throw new Exception("Horse not found");
+
+        if (!horse.Interests.Any(i => i.Id == interest.Id))
+		{
+			horse.Interests.Add(interest);
+			await _context.SaveChangesAsync();
+		}
+		
+		return;
 	}
 }

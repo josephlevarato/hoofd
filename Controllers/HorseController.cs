@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hoofd.Controllers;
 
+public record InterestRequest(string Name);
+
 [ApiController]
 [Route("horses")]
 public class HorseController : ControllerBase
@@ -64,6 +66,45 @@ public class HorseController : ControllerBase
         };
     }
 
+    [Authorize]
+    [Route("add-interest")]
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AddInterest(
+        InterestRequest request,
+        IValidator<InterestRequest> validator
+    )
+    {
+        var horse = await _userManager.GetUserAsync(User);
+        if (horse is null)
+            return Unauthorized();
+
+        var validation = await validator.ValidateAsync(request);
+
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        await _profileService.HandleInterest(request.Name, horse.Id);
+
+        return StatusCode(StatusCodes.Status201Created);
+    }
+
+    [Authorize]
+    [Route("interests")]
+    [HttpGet]
+    [ProducesResponseType(typeof(List<Interest>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetInterests()
+    {
+        var horse = await _userManager.GetUserAsync(User);
+        if (horse is null)
+            return Unauthorized();
+
+        var interests = await _profileService.GetInterests(horse.Id);
+
+        return Ok(interests);
+    }
+
     public class CreateProfileRequestValidator : AbstractValidator<ProfileRequest>
     {    public CreateProfileRequestValidator()
         {
@@ -81,5 +122,13 @@ public class HorseController : ControllerBase
             RuleFor(x => x.City).NotEmpty();
             RuleFor(x => x.Country).NotEmpty();
         }
+    }
+}
+
+public class AddInterestRequestValidator : AbstractValidator<InterestRequest>
+{
+    public AddInterestRequestValidator()
+    {
+        RuleFor(x => x.Name).NotEmpty().MinimumLength(3);
     }
 }
