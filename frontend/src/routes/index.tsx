@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
+import BottomNavigation from '#/components/ui/bottom-navigation'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -22,10 +23,11 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   return (
-    <div className="p-8">
+    <div>
       <p className="mt-4 text-lg">
         Edit <code>src/routes/index.tsx</code> to get started.
       </p>
+      <BottomNavigation />
     </div>
   )
 }
