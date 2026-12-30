@@ -22,3 +22,14 @@ export interface HorseProfile {
     city: string
     country: string
 }
+
+export interface HorseProfileForm {
+    picture?: File
+    username: string
+    biography: string
+    gender: 'male' | 'female' | 'other'
+    height: number
+    width: number
+    city: string
+    country: string
+}
