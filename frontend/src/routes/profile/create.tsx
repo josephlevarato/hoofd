@@ -11,7 +11,7 @@ import {
     CardDescription,
 } from '#/components/ui/card'
 
-export const Route = createFileRoute('/profile')({
+export const Route = createFileRoute('/profile/create')({
     component: RouteComponent,
     beforeLoad: () => {
         const { authenticated } = useHorseStore.getState()
@@ -27,7 +27,7 @@ const PROFILE_TOAST_ID = 'profile'
 
 function RouteComponent() {
     const { updateProfile } = useHorseStore()
-    const navigate = useNavigate({ from: '/profile' })
+    const navigate = useNavigate({ from: '/profile/create' })
 
     async function handleSubmit(value: HorseProfileForm) {
 

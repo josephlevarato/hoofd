@@ -27,7 +27,7 @@ export const Route = createFileRoute('/login')({
         const { authenticated, horse } = useHorseStore.getState()
         if (authenticated && !!horse) {
             throw Route.redirect({
-                to: horse.profile ? '/' : '/profile',
+                to: horse.profile ? '/' : '/profile/create',
             })
         }
     }
@@ -56,7 +56,7 @@ function RouteComponent() {
             updateCurrentHorse(horse)
             updateAuthenticatedStatus(true)
 
-            await navigate({ to: horse.profile ? '/' : '/profile' })
+            await navigate({ to: horse.profile ? '/' : '/profile/create' })
         } else {
             throw new Error(`Login failed (${res.status})`)
         }

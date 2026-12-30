@@ -37,7 +37,7 @@ export const Route = createFileRoute('/register')({
         const { authenticated, horse } = useHorseStore.getState()
         if (authenticated && !!horse) {
             throw Route.redirect({
-                to: horse.profile ? '/' : '/profile',
+                to: horse.profile ? '/' : '/profile/create',
             })
         }
     }
@@ -96,7 +96,7 @@ function RouteComponent() {
             try {
                 await createAccount(value)
                 toast.success('Welcome!', { id: REGISTER_TOAST_ID })
-                navigate({ to: '/profile' })
+                navigate({ to: '/profile/create' })
             } catch (e) {
                 toast.error('Something did not work out', {
                     id: REGISTER_TOAST_ID,

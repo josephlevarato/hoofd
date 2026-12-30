@@ -15,7 +15,7 @@ export const Route = createFileRoute('/')({
     const { horse } = useHorseStore.getState()
     if (!horse?.profile) {
       throw Route.redirect({
-        to: '/profile',
+        to: '/profile/create',
       })
     }
   }
