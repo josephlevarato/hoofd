@@ -39,8 +39,8 @@ public class HorseController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateProfile(
-        [FromForm] ProfileRequest request,
-        IValidator<ProfileRequest> validator
+        [FromForm] CreateProfileRequest request,
+        IValidator<CreateProfileRequest> validator
     )
     {
         var horse = await _userManager.GetUserAsync(User);
@@ -64,6 +64,32 @@ public class HorseController : ControllerBase
                 ),
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
+    }
+
+    [Authorize]
+    [HttpPut("profile")]
+    [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateProfile(
+        [FromForm] UpdateProfileRequest request,
+        IValidator<UpdateProfileRequest> validator
+    )
+    {
+        var horse = await _userManager.GetUserAsync(User);
+
+        if (horse is null)
+            return Unauthorized();
+
+        var validation = await validator.ValidateAsync(request);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var profile = await _profileService.UpdateProfile(request, horse.Id);
+
+        return profile is null
+            ? StatusCode(StatusCodes.Status500InternalServerError)
+            : Ok(profile);
     }
 
     [Authorize]
@@ -105,7 +131,7 @@ public class HorseController : ControllerBase
         return Ok(interests);
     }
 
-    public class CreateProfileRequestValidator : AbstractValidator<ProfileRequest>
+    public class CreateProfileRequestValidator : AbstractValidator<CreateProfileRequest>
     {    public CreateProfileRequestValidator()
         {
             var allowedGenders = new[] { "male", "female", "other" };
@@ -119,6 +145,31 @@ public class HorseController : ControllerBase
                 return supportedTypes.Contains(extension);
             });
             RuleFor(x => x.Picture.ContentType).NotNull().Must(x => x.StartsWith("image/"));
+            RuleFor(x => x.City).NotEmpty();
+            RuleFor(x => x.Country).NotEmpty();
+        }
+    }
+
+    public class UpdateProfileRequestValidator : AbstractValidator<UpdateProfileRequest>
+    {
+        public UpdateProfileRequestValidator()
+        {
+            var allowedGenders = new[] { "male", "female", "other" };
+            var supportedTypes = new[] { "png", "jpg", "jpeg", "webp" };
+
+            RuleFor(x => x.Username).NotEmpty().MinimumLength(6);
+            RuleFor(x => x.Gender).NotEmpty().Must(x => allowedGenders.Contains(x));
+            RuleFor(x => x.Picture).Must(x =>
+            {
+                if (x is null) return true;
+                string extension = Path.GetExtension(x.FileName).TrimStart('.').ToLowerInvariant();
+                return supportedTypes.Contains(extension);
+            });
+            RuleFor(x => x.Picture).Must(x =>
+            {
+                if (x is null) return true;
+                return x.ContentType.StartsWith("image/");
+            });
             RuleFor(x => x.City).NotEmpty();
             RuleFor(x => x.Country).NotEmpty();
         }

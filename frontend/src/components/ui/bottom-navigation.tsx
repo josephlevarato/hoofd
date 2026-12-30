@@ -25,8 +25,8 @@ export default function BottomNavigation() {
                     Matches
                 </Button>
                 <Button
-                    variant={location.pathname === '/edit-profile' ? 'default' : 'ghost'}
-                    onClick={() => navigate({ to: '/edit-profile' })}
+                    variant={location.pathname === '/profile/edit' ? 'default' : 'ghost'}
+                    onClick={() => navigate({ to: '/profile/edit' })}
                 >
                     <ChessKnight />
                     Profile

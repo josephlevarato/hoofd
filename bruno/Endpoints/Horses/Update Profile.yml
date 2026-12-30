@@ -1,0 +1,40 @@
+info:
+  name: Update Profile
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{endpoint}}/horses/profile"
+  body:
+    type: multipart-form
+    data:
+      - name: username
+        type: text
+        value: John Stallion edited
+      - name: biography
+        type: text
+        value: Ennui shaman hoodie koji. Mixtape readymade algospeak semiotics. Tinyletter man bun bode gibraltar, DIY the stew dog dad farm-to-table grailed. Ottessa moshfegh seitan humblebrag butcher. Jawn taiyaki bluesky, harissa stumptown decolonize viral poutine mercury retrograde neutral milk hotel pok pok. Trust fund banh mi gluten-free roof party, selvage butter board bone broth solarpunk. Truffaut vegan yuzu, organic burrata live-edge hexagon monstera conservas same craft beer pop-up irony.
+      - name: bodyHeight
+        type: text
+        value: "200"
+      - name: bodyWidth
+        type: text
+        value: "100"
+      - name: gender
+        type: text
+        value: male
+      - name: city
+        type: text
+        value: Vienne
+      - name: country
+        type: text
+        value: France
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

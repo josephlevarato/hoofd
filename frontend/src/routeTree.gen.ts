@@ -37,14 +37,14 @@ const RegisterRoute = RegisterRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileCreateRoute = ProfileCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => ProfileRoute,
+  id: '/profile/create',
+  path: '/profile/create',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileEditRoute = ProfileEditRouteImport.update({
-  id: '/edit',
-  path: '/edit',
-  getParentRoute: () => ProfileRoute,
+  id: '/profile/edit',
+  path: '/profile/edit',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -104,6 +104,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MatchesRoute: typeof MatchesRoute
   RegisterRoute: typeof RegisterRoute
+  ProfileCreateRoute: typeof ProfileCreateRoute
+  ProfileEditRoute: typeof ProfileEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -138,17 +140,17 @@ declare module '@tanstack/react-router' {
     }
     '/profile/create': {
       id: '/profile/create'
-      path: '/create'
+      path: '/profile/create'
       fullPath: '/profile/create'
       preLoaderRoute: typeof ProfileCreateRouteImport
-      parentRoute: typeof ProfileRoute
+      parentRoute: typeof rootRouteImport
     }
     '/profile/edit': {
       id: '/profile/edit'
-      path: '/edit'
+      path: '/profile/edit'
       fullPath: '/profile/edit'
       preLoaderRoute: typeof ProfileEditRouteImport
-      parentRoute: typeof ProfileRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -158,6 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MatchesRoute: MatchesRoute,
   RegisterRoute: RegisterRoute,
+  ProfileCreateRoute: ProfileCreateRoute,
+  ProfileEditRoute: ProfileEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -19,7 +19,7 @@ public class ProfileService
 	}
 
 	public async Task<(CreateProfileResult Status, ProfileResponse? Profile)> CreateProfile(
-		ProfileRequest request,
+		CreateProfileRequest request,
 		string horseId
 	)
 	{
@@ -69,6 +69,49 @@ public class ProfileService
 		}
 
 		return (CreateProfileResult.Created, ProfileResponse.FromEntity(profile));
+	}
+
+	public async Task<ProfileResponse?> UpdateProfile(
+		UpdateProfileRequest request,
+		string horseId
+	)
+	{
+		var profile = await _context.Profiles.FirstOrDefaultAsync(p => p.HorseId == horseId);
+
+		if (profile is null)
+			return null;
+
+		if (request.Picture is not null)
+		{
+			await using var stream = request.Picture?.OpenReadStream();
+
+			string? extension = Path.GetExtension(request.Picture?.FileName)?.TrimStart('.').ToLowerInvariant();
+
+		{
+			UploadResult uploadResult = await _s3Service.UploadFile(
+				$"{horseId}/profile.{extension}",
+				stream!,
+				request.Picture!.ContentType
+			);
+
+			if (!uploadResult.Success)
+				throw new Exception(uploadResult.ErrorMessage);
+
+			profile.Picture = uploadResult.Url!;
+		}	
+		}
+
+		profile.Username = request.Username;
+		profile.Biography = request.Biography;
+		profile.BodyHeight = request.BodyHeight;
+		profile.BodyWidth = request.BodyWidth;
+		profile.Gender = request.Gender;
+		profile.City = request.City;
+		profile.Country = request.Country;
+
+		await _context.SaveChangesAsync();
+
+		return ProfileResponse.FromEntity(profile);
 	}
 
 	public async Task<List<InterestResponse>> GetInterests(string horseId) =>
