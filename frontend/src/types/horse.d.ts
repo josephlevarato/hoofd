@@ -15,10 +15,11 @@ export interface HorseProfile {
     id: number
     picture: string
     username: string
+    biography: string
     gender: Gender
     birthday: string
     bodyHeight: number
-    bodyLength: number
+    bodyWidth: number
     city: string
     country: string
 }

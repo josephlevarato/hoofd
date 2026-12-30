@@ -1,9 +1,11 @@
+import React, { useState } from 'react'
 import z from 'zod'
 import { useForm } from '@tanstack/react-form'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { RadioGroupChoiceCard } from '#/components/ui/choice-card'
 import { Textarea } from '#/components/ui/textarea'
+import { ProfileImage } from '#/components/ui/profile-image'
 
 import {
     Field,
@@ -24,6 +26,7 @@ const ZodProfileForm = z.object({
 
 interface Props {
     onSubmit: (value: z.infer<typeof ZodProfileForm>) => Promise<void>
+    profileUrl?: string
     defaultValues?: z.infer<typeof ZodProfileForm>
 }
 
@@ -45,7 +48,15 @@ const choices = [
     }
 ]
 
-export function ProfileForm({ onSubmit, defaultValues }: Props) {
+export function ProfileForm({ onSubmit, profileUrl ,defaultValues }: Props) {
+
+    const [preview, setPreview] = useState(profileUrl ?? '')
+
+    const createPreview = (e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) setPreview(URL.createObjectURL(file))
+    }
+
     const form = useForm({
         defaultValues: defaultValues ?? {
             username: '',
@@ -143,15 +154,27 @@ export function ProfileForm({ onSubmit, defaultValues }: Props) {
                                 <FieldLabel htmlFor={field.name}>
                                     Picture
                                 </FieldLabel>
-                                <Input
-                                    id={field.name}
-                                    name={field.name}
-                                    onBlur={field.handleBlur}
-                                    type="file"
-                                    accept="image/*"
-                                    aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
-                                    onChange={(e) => field.handleChange(e.target.files?.[0])}
-                                />
+                                <div className="flex gap-2 items-center">
+                                    {preview && (
+                                         <ProfileImage
+                                            url={preview}
+                                            fallback="preview"
+                                        />
+                                    )}
+
+                                    <Input
+                                        id={field.name}
+                                        name={field.name}
+                                        onBlur={field.handleBlur}
+                                        type="file"
+                                        accept="image/*"
+                                        aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
+                                        onChange={(e) => {
+                                            createPreview(e)
+                                            field.handleChange(e.target.files?.[0])
+                                        }}
+                                    />
+                                </div>
                             </Field>
                         )
                     }}
