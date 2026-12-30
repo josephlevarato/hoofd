@@ -8,8 +8,8 @@ export default function BottomNavigation() {
     const navigate = useNavigate()
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 border-t border-gray-200">
-            <div className="flex justify-center gap-1 items-center p-4">
+        <nav className="btm-nvgtn fixed bottom-0 left-0 right-0 border-t border-gray-200">
+            <div className="flex justify-center gap-1 items-center  p-4">
                 <Button
                     variant={location.pathname === '/' ? 'default' : 'ghost'}
                     onClick={() => navigate({ to: '/' })}
