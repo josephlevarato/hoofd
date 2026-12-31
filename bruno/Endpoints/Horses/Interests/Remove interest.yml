@@ -1,14 +1,14 @@
 info:
-  name: Login
+  name: Remove interest
   type: http
-  seq: 2
+  seq: 1
 
 http:
-  method: POST
-  url: "{{endpoint}}/auth/login"
+  method: DELETE
+  url: "{{endpoint}}/horses/remove-interest"
   body:
     type: json
-    data: '{"email": "jhorse@gmail.com","password":"SomeHugeP4ssword!"}'
+    data: '{"id": 1}'
   auth: inherit
 
 settings:
