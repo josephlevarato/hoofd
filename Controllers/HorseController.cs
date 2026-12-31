@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Hoofd.Controllers;
 
 public record InterestRequest(string Name);
+public record RemovedInterestRequest(int Id);
 
 [ApiController]
 [Route("horses")]
@@ -117,6 +118,30 @@ public class HorseController : ControllerBase
     }
 
     [Authorize]
+    [Route("remove-interest")]
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RemoveInterest(
+        RemovedInterestRequest request,
+        IValidator<RemovedInterestRequest> validator
+    )
+    {
+        var horse = await _userManager.GetUserAsync(User);
+        if (horse is null)
+            return Unauthorized();
+
+        var validation = await validator.ValidateAsync(request);
+
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        await _profileService.RemoveInterest(request.Id, horse.Id);
+
+        return NoContent();
+    }
+
+    [Authorize]
     [Route("interests")]
     [HttpGet]
     [ProducesResponseType(typeof(List<Interest>), StatusCodes.Status200OK)]
@@ -174,12 +199,20 @@ public class HorseController : ControllerBase
             RuleFor(x => x.Country).NotEmpty();
         }
     }
-}
 
-public class AddInterestRequestValidator : AbstractValidator<InterestRequest>
-{
-    public AddInterestRequestValidator()
+    public class AddInterestRequestValidator : AbstractValidator<InterestRequest>
     {
-        RuleFor(x => x.Name).NotEmpty().MinimumLength(3);
+        public AddInterestRequestValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty().MinimumLength(3);
+        }
+    }
+
+    public class RemoveIntestRequestValidator : AbstractValidator<RemovedInterestRequest>
+    {
+        public RemoveIntestRequestValidator()
+        {
+            RuleFor(x => x.Id).NotEmpty();
+        }
     }
 }

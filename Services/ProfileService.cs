@@ -98,7 +98,7 @@ public class ProfileService
 				throw new Exception(uploadResult.ErrorMessage);
 
 			profile.Picture = uploadResult.Url!;
-		}	
+		}
 		}
 
 		profile.Username = request.Username;
@@ -122,13 +122,13 @@ public class ProfileService
 			.ToListAsync();
 
 
-	public async Task HandleInterest(string InterestName, string horseId)
+	public async Task HandleInterest(string interestName, string horseId)
 	{
-		var interest = await _context.Interests.FirstOrDefaultAsync(i => i.Name == InterestName);
+		var interest = await _context.Interests.FirstOrDefaultAsync(i => i.Name == interestName);
 
 		if (interest is null)
 		{
-			interest = new Interest { Name = InterestName };
+			interest = new Interest { Name = interestName };
 			_context.Interests.Add(interest);
 			await _context.SaveChangesAsync();
 		}
@@ -142,7 +142,27 @@ public class ProfileService
 			horse.Interests.Add(interest);
 			await _context.SaveChangesAsync();
 		}
-		
-		return;
 	}
+
+    public async Task RemoveInterest(int interestId, string horseId)
+    {
+        var interest = await _context.Interests.FirstOrDefaultAsync(i => i.Id == interestId);
+
+        if (interest is null)
+        {
+            return;
+        }
+
+        var horse = await _context.Users
+            .Include(h => h.Interests)
+            .FirstOrDefaultAsync(h => h.Id == horseId) ?? throw new Exception("Horse not found");
+
+        if (!horse.Interests.Any(i => i.Id == interest.Id))
+        {
+            return;
+        }
+
+        horse.Interests.Remove(interest);
+        await _context.SaveChangesAsync();
+    }
 }
