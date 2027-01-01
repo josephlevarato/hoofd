@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hoofd.Controllers;
 
-public record InterestRequest(string Name);
 public record RemovedInterestRequest(int Id);
 
 [ApiController]
@@ -94,30 +93,6 @@ public class HorseController : ControllerBase
     }
 
     [Authorize]
-    [Route("add-interest")]
-    [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> AddInterest(
-        InterestRequest request,
-        IValidator<InterestRequest> validator
-    )
-    {
-        var horse = await _userManager.GetUserAsync(User);
-        if (horse is null)
-            return Unauthorized();
-
-        var validation = await validator.ValidateAsync(request);
-
-        if (!validation.IsValid)
-            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
-
-        await _profileService.HandleInterest(request.Name, horse.Id);
-
-        return StatusCode(StatusCodes.Status201Created);
-    }
-
-    [Authorize]
     [Route("remove-interest")]
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -197,14 +172,6 @@ public class HorseController : ControllerBase
             });
             RuleFor(x => x.City).NotEmpty();
             RuleFor(x => x.Country).NotEmpty();
-        }
-    }
-
-    public class AddInterestRequestValidator : AbstractValidator<InterestRequest>
-    {
-        public AddInterestRequestValidator()
-        {
-            RuleFor(x => x.Name).NotEmpty().MinimumLength(3);
         }
     }
 

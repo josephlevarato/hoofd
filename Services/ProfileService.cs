@@ -122,27 +122,43 @@ public class ProfileService
 			.ToListAsync();
 
 
-	public async Task HandleInterest(string interestName, string horseId)
+	public async Task<InterestResponse> HandleInterest(
+		string interestName,
+		string horseId,
+		CancellationToken ct = default
+	)
 	{
-		var interest = await _context.Interests.FirstOrDefaultAsync(i => i.Name == interestName);
+		var trimmedName = interestName.Trim();
+		var escapedName = EscapeLikePattern(trimmedName);
+
+		var interest = await _context.Interests
+			.FirstOrDefaultAsync(i => EF.Functions.ILike(i.Name, escapedName, "\\"), ct);
 
 		if (interest is null)
 		{
-			interest = new Interest { Name = interestName };
+			interest = new Interest { Name = trimmedName };
 			_context.Interests.Add(interest);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(ct);
 		}
 
-        var horse = await _context.Users
-            .Include(h => h.Interests)
-            .FirstOrDefaultAsync(h => h.Id == horseId) ?? throw new Exception("Horse not found");
+		var horse = await _context.Users
+			.Include(h => h.Interests)
+			.FirstOrDefaultAsync(h => h.Id == horseId, ct) ?? throw new Exception("Horse not found");
 
-        if (!horse.Interests.Any(i => i.Id == interest.Id))
+		if (!horse.Interests.Any(i => i.Id == interest.Id))
 		{
 			horse.Interests.Add(interest);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(ct);
 		}
+
+		return new InterestResponse(interest.Id, interest.Name);
 	}
+
+	public static string EscapeLikePattern(string value) =>
+		value
+			.Replace("\\", "\\\\")
+			.Replace("%", "\\%")
+			.Replace("_", "\\_");
 
     public async Task RemoveInterest(int interestId, string horseId)
     {
