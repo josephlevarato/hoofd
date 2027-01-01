@@ -1,5 +1,6 @@
 import type { HorseProfile, HorseProfileForm } from '#/types/horse'
 import BottomNavigation from '#/components/ui/bottom-navigation'
+import { InterestForm } from '#/components/forms/interests-form'
 import { createFileRoute } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
 import { ProfileForm } from '#/components/forms/profile-form'
@@ -49,7 +50,7 @@ function RouteComponent() {
                 credentials: 'include',
                 body: formData
             })
-            
+
             if (res.ok) {
                 toast.success('Profile updated!', { id: PROFILE_TOAST_ID })
 
@@ -78,6 +79,9 @@ function RouteComponent() {
                         Tell us more about what makes you... you.
                     </CardDescription>
                 </CardHeader>
+                <CardContent>
+                    <InterestForm />
+                </CardContent>
             </Card>
             <hr />
             <Card className="mb-18">
