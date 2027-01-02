@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{endpoint}}/horses/add-interest"
+  url: "{{endpoint}}/interests"
   body:
     type: json
     data: '{"name": "galloping"}'
