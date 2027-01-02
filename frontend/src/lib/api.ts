@@ -29,6 +29,10 @@ export async function apiFetch<T>(
         throw new ApiError(res.status, 'Unauthorized')
     }
 
+    if (res.status === 204) {
+        return undefined as T
+    }
+
     if (!res.ok) {
         const message = await res.text()
         throw new ApiError(res.status, message)
