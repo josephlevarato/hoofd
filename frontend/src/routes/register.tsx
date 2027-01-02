@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
+import { apiFetch } from '#/lib/api'
 import useHorseStore from '#/stores/auth'
 import { format, sub, isBefore } from 'date-fns'
 
@@ -65,20 +66,16 @@ const ZodSchema = z.object({
 function RouteComponent() {
     const navigate = useNavigate({ from: '/register' })
     const createAccount = async(payload: z.infer<typeof ZodSchema>) => {
-        const res = await fetch('/api/auth/register', {
+        await apiFetch('/api/auth/register', {
             method: 'POST',
-            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: payload.email,
                 password: payload.password,
                 birthday: format(payload.birthday!, 'yyyy-MM-dd')
-            })
+            }),
+            skipAuthRedirect: true,
         })
-
-        if (!res.ok) {
-            throw new Error(`Register failed (${res.status})`)
-        }
     }
 
     const form = useForm({

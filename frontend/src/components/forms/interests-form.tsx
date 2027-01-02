@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { apiFetch } from '@/lib/api'
 
 import {
   Combobox,
@@ -18,11 +19,10 @@ export function InterestForm() {
     const [interests, setInterests] = useState<Interest[]>([])
 
     useEffect(() => {
-        fetch('/api/horses/interests')
-            .then((r) => r.json())
+        apiFetch<Interest[]>('/api/horses/interests')
             .then((d: Interest[]) => {
                 setInterests(d)
-            })
+            }) 
     }, [])
 
     return (

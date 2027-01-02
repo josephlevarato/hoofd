@@ -11,6 +11,7 @@ interface Actions {
     updateCurrentHorse: (horse: Horse) => void
     updateAuthenticatedStatus: (status: boolean) => void
     updateProfile: (profile: HorseProfile) => void
+    clearAuth: () => void
 }
 
 const useHorseStore = create<States & Actions>()(
@@ -24,6 +25,7 @@ const useHorseStore = create<States & Actions>()(
                 set((state) => ({
                     horse: state.horse ? { ...state.horse, profile } : undefined,
                 })),
+            clearAuth: () => set(() => ({ horse: undefined, authenticated: false })),
         }),
         {
             name: 'hoofd-auth',

@@ -1,4 +1,5 @@
 import type { Horse } from '#/types/horse'
+import { apiFetch } from '#/lib/api'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { toast } from '@yusufceng1z/ding-react'
@@ -45,21 +46,18 @@ function RouteComponent() {
     const navigate = useNavigate({ from: '/login' })
 
     async function tryLogin(email: string, password: string) {
-        const res = await fetch('/api/auth/login', {
+        apiFetch<Horse>('/api/auth/login', {
             method: 'POST',
-            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),
+            skipAuthRedirect: true,
         })
-        if (res.ok) {
-            const horse: Horse = await res.json()
+        .then((horse: Horse) => {
             updateCurrentHorse(horse)
             updateAuthenticatedStatus(true)
 
-            await navigate({ to: horse.profile ? '/' : '/profile/create' })
-        } else {
-            throw new Error(`Login failed (${res.status})`)
-        }
+            navigate({ to: horse.profile ? '/' : '/profile/create' })
+        })
     }
 
     const form = useForm({

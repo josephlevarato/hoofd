@@ -1,4 +1,5 @@
 import type { HorseProfile, HorseProfileForm } from '#/types/horse'
+import { apiFetch } from '#/lib/api'
 import { ProfileForm } from '#/components/forms/profile-form'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import useHorseStore from '#/stores/auth'
@@ -44,21 +45,14 @@ function RouteComponent() {
             formData.append('city', value.city)
             formData.append('country', value.country)
 
-            const res = await fetch('/api/horses/profile', {
+            const res = await apiFetch<HorseProfile>('/api/horses/profile', {
                 method: 'POST',
-                credentials: 'include',
-                body: formData
+                body: formData,
             })
-            
-            if (res.ok) {
-                toast.success('Profile created!', { id: PROFILE_TOAST_ID })
 
-                const profile: HorseProfile = await res.json()
-                updateProfile(profile)
-                navigate({ to: '/' })
-            } else {
-                throw new Error(`Profile creation failed (${res.status})`)
-            }
+            toast.success('Profile created!', { id: PROFILE_TOAST_ID })
+            updateProfile(res)
+            navigate({ to: '/' })
         } catch (e) {
             toast.error('Could not save your profile informations', {
                 id: PROFILE_TOAST_ID,
