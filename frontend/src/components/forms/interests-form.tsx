@@ -7,6 +7,7 @@ import {
 import { toast } from '@yusufceng1z/ding-react'
 import { PlusIcon, XIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { DestructiveDialog } from '#/components/dialogs/destructive-dialog'
 import {
 	Combobox,
 	ComboboxContent,
@@ -201,14 +202,20 @@ export function InterestForm() {
                             className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary py-1 pr-1.5 pl-3 text-sm font-medium text-secondary-foreground"
                         >
                             <span>{interest.name}</span>
-                            <button
-                                type='button'
-                                onClick={() => removeInterest.mutate(interest.id)}
-                                aria-label={`Remove ${interest.name}`}
-                                className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            <DestructiveDialog
+                                title={`Remove ${interest.name}?`}
+                                description={`This will remove "${interest.name}" from your interests.`}
+                                confirmLabel="Remove"
+                                onConfirm={() => removeInterest.mutate(interest.id)}
                             >
-                                <XIcon className="size-3.5" />
-                            </button>
+                                <button
+                                    type='button'
+                                    aria-label={`Remove ${interest.name}`}
+                                    className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                                >
+                                    <XIcon className="size-3.5" />
+                                </button>
+                            </DestructiveDialog>
                         </li>
                     ))}
                 </ul>
